@@ -12,10 +12,15 @@ import net.minecraft.gametest.framework.GameTest
 import net.minecraft.gametest.framework.GameTestHelper
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.resources.ResourceLocation
+import net.minecraft.world.inventory.ClickType
+import net.minecraft.world.inventory.FurnaceMenu
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import net.minecraft.world.level.block.Blocks
+import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity
 import net.minecraft.world.level.block.entity.BarrelBlockEntity
+import net.minecraft.world.level.block.entity.BlockEntity
+import net.minecraft.world.level.block.entity.BlockEntityType
 import net.minecraft.world.level.block.entity.ChestBlockEntity
 import net.minecraftforge.common.MinecraftForge
 import net.minecraftforge.common.capabilities.Capability
@@ -317,6 +322,79 @@ class FoodThermalGameTests {
         helper.assertTrue(FoodThermalService.tick(apple, FoodThermalService.Storage.AMBIENT, 0).item == FoodItems.SPOILED_PRODUCE.get(),
             "Rotten food must still convert at the existing threshold")
         player.removeAllEffects()
+        helper.succeed()
+    }
+
+    @GameTest(template = "coolant_exchanger", timeoutTicks = 20)
+    fun cookedFoodClicksFoldOnlyTransferredPortions(helper: GameTestHelper) {
+        val player = FakePlayerFactory.get(helper.level, GameProfile(java.util.UUID.randomUUID(), "food-clicks"))
+        val menu = FurnaceMenu(1, player.inventory)
+        val now = helper.level.gameTime
+        fun steak(count: Int, age: Double) = ItemStack(Items.COOKED_BEEF, count).also { foodState(it, decay = age, lastTime = now) }
+        fun check(stack: ItemStack, count: Int, age: Double, action: String) {
+            helper.assertTrue(stack.count == count && kotlin.math.abs(decay(stack) - age) < 1e-9,
+                "$action expected $count steaks at $age decay, got ${stack.count} at ${decay(stack)}")
+        }
+        menu.getSlot(3).set(steak(3, 0.2))
+        menu.carried = steak(2, 0.8)
+        menu.clicked(3, 1, ClickType.PICKUP, player)
+        check(menu.getSlot(3).item, 4, 0.35, "Right click")
+        check(menu.carried, 1, 0.8, "Cursor remainder")
+        val pos = BlockPos(1, 1, 1)
+        helper.setBlock(pos, Blocks.FURNACE)
+        val furnace = helper.getBlockEntity(pos) as AbstractFurnaceBlockEntity
+        furnace.setItem(0, ItemStack(Items.BEEF).also { foodState(it, decay = 0.8, lastTime = now) })
+        furnace.setItem(1, ItemStack(Items.COAL))
+        furnace.setItem(2, steak(2, 0.2))
+        repeat(200) {
+            AbstractFurnaceBlockEntity.serverTick(helper.level, furnace.blockPos, furnace.blockState, furnace)
+        }
+        check(furnace.getItem(2), 3, 0.4, "Cooking into an occupied output")
+        menu.getSlot(2).set(furnace.removeItemNoUpdate(2))
+        menu.clicked(2, 0, ClickType.PICKUP, player)
+        check(menu.carried, 4, 0.5, "Furnace result pickup")
+        menu.clicked(4, 0, ClickType.PICKUP_ALL, player)
+        check(menu.carried, 8, 0.425, "Double click")
+        menu.getSlot(3).set(steak(4, 0.2))
+        menu.clicked(-999, 0, ClickType.QUICK_CRAFT, player)
+        menu.clicked(3, 1, ClickType.QUICK_CRAFT, player)
+        menu.clicked(4, 1, ClickType.QUICK_CRAFT, player)
+        menu.clicked(-999, 2, ClickType.QUICK_CRAFT, player)
+        check(menu.getSlot(3).item, 8, 0.3125, "Drag over existing food")
+        check(menu.getSlot(4).item, 4, 0.425, "Drag into empty slot")
+
+        val handler = ItemStackHandler(1)
+        handler.setStackInSlot(0, steak(63, 0.2))
+        val batch = steak(4, 0.8)
+        check(handler.insertItem(0, batch, true), 3, 0.8, "Simulated automated remainder")
+        check(handler.getStackInSlot(0), 63, 0.2, "Simulation leaves the inventory unchanged")
+        check(handler.insertItem(0, batch, false), 3, 0.8, "Automated remainder")
+        check(handler.getStackInSlot(0), 64, 0.209375, "Partial automated insertion")
+
+        // Farmer's Delight is optional in the source fixture. Exercise its real serving tick when installed.
+        if (net.minecraftforge.fml.ModList.get().isLoaded("farmersdelight")) {
+            val pot = ForgeRegistries.BLOCKS.getValue(ResourceLocation("farmersdelight", "cooking_pot"))!!
+            helper.setBlock(pos, pot)
+            val entity = requireNotNull(helper.getBlockEntity(pos))
+            @Suppress("UNCHECKED_CAST")
+            val type = entity.type as BlockEntityType<BlockEntity>
+            val ticker = requireNotNull(entity.blockState.getTicker(helper.level, type))
+            for (bowls in listOf(false, true)) {
+                val inventory = ItemStackHandler(9)
+                inventory.setStackInSlot(6, steak(4, 0.8))
+                inventory.setStackInSlot(8, steak(63, 0.2))
+                if (bowls) inventory.setStackInSlot(7, ItemStack(Items.BOWL, 2))
+                entity.load(entity.saveWithoutMetadata().also {
+                    it.put("Inventory", inventory.serializeNBT())
+                    if (bowls) it.put("Container", ItemStack(Items.BOWL).serializeNBT())
+                })
+                ticker.tick(helper.level, entity.blockPos, entity.blockState, entity)
+                inventory.deserializeNBT(entity.saveWithoutMetadata().getCompound("Inventory"))
+                check(inventory.getStackInSlot(6), 3, 0.8, "Cooking pot remainder")
+                check(inventory.getStackInSlot(8), 64, 0.209375, "Cooking pot output")
+                if (bowls) helper.assertTrue(inventory.getStackInSlot(7).count == 1, "Only one bowl should be used")
+            }
+        }
         helper.succeed()
     }
 

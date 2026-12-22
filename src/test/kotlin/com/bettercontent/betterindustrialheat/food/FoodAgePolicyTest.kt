@@ -30,6 +30,19 @@ class FoodAgePolicyTest {
     }
 
     @Test
+    fun driedStaplesStayShelfStableWithoutExemptingOtherFoods() {
+        TestMinecraftBootstrap.bootstrap()
+        assertEquals(setOf("minecraft:dried_kelp", "fruitsdelight:dried_persimmon"),
+            FoodThermalService.shelfStableDriedFoods.map { it.toString() }.toSet())
+        val kelp = ItemStack(Items.DRIED_KELP)
+        assertEquals(stable, FoodThermalService.profile(kelp))
+        FoodThermalService.settle(kelp, FoodThermalService.Storage.AMBIENT, 1L)
+        FoodThermalService.settle(kelp, FoodThermalService.Storage.AMBIENT, 240_001L)
+        assertEquals(FoodThermalService.Stage.FRESH, FoodThermalService.stage(kelp))
+        assertEquals(1.0, FoodThermalService.profile(ItemStack(Items.APPLE)).days)
+    }
+
+    @Test
     fun dryingCopiesTheCompletePersistedFoodState() {
         TestMinecraftBootstrap.bootstrap()
         val input = ItemStack(Items.BEEF)

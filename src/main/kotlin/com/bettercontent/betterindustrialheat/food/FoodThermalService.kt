@@ -8,6 +8,8 @@ import com.bettercontent.betterindustrialheat.api.HeatStorageThermalBody
 import net.minecraft.ChatFormatting
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
+import net.minecraft.core.registries.BuiltInRegistries
+import net.minecraft.resources.ResourceLocation
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.chat.Component
 import net.minecraft.server.level.ServerPlayer
@@ -67,6 +69,12 @@ object FoodThermalService {
 
     data class Profile(val id: String, val days: Double?, val preserved: Boolean, val meat: Boolean)
 
+    // DRIED_FOODS also blocks recipe inputs. These staples remain cooking ingredients.
+    internal val shelfStableDriedFoods = setOf(
+        ResourceLocation("minecraft", "dried_kelp"),
+        ResourceLocation("fruitsdelight", "dried_persimmon"),
+    )
+
     fun profile(stack: ItemStack): Profile {
         val id = stack.item.descriptionId.lowercase()
         val meat = stack.item.foodProperties?.isMeat == true
@@ -75,7 +83,8 @@ object FoodThermalService {
             id.contains("beer") || id.contains("wine") || id.contains("mead") -> Profile("fermented_alcohol", null, false, false)
             id.contains("grog") || id.contains("nog") || id.contains("cocktail") -> Profile("preserved", 1.0, true, false)
             stack.`is`(HeatSyncThermalTags.DRIED_FOODS) -> Profile("dried", 1.0, true, meat)
-            id.contains("canned") || id.contains("golden_") -> Profile("shelf_stable", null, false, meat)
+            id.contains("canned") || id.contains("golden_") ||
+                BuiltInRegistries.ITEM.getKey(stack.item) in shelfStableDriedFoods -> Profile("shelf_stable", null, false, meat)
             id.contains("jerky") || id.contains("pickle") || id.contains("kimchi") || id.contains("jam") || id.contains("marmalade") || id.contains("smoked") || id.contains("cheese") -> Profile("preserved", 1.0, true, meat)
             meat || id.contains("raw_") -> Profile("raw_animal", 1.0, false, meat)
             id.contains("apple") || id.contains("berry") || id.contains("carrot") || id.contains("potato") || id.contains("melon") || id.contains("vegetable") -> Profile("fresh_produce", 1.0, false, false)
