@@ -50,10 +50,10 @@ object HeatSyncConfig {
     init {
         builder.push("mapping")
         absoluteZeroOffsetValue = builder
-            .comment("Better Industrial Heat heat value that corresponds to Cold Sweat 0 MC / 0 C.")
+            .comment("Heat value corresponding to Cold Sweat 0 MC / 0 C.")
             .defineInRange("absolute_zero_offset", 100.0, 0.0, Double.MAX_VALUE)
         csToHeatScaleValue = builder
-            .comment("How many Better Industrial Heat heat units correspond to one Cold Sweat MC unit.")
+            .comment("Heat units per Cold Sweat MC unit.")
             .defineInRange("cs_to_heat_scale", 40.0, 0.0001, Double.MAX_VALUE)
         pipeMinHeatValue = builder
             .comment("Minimum pipe heat. Zero is absolute zero in the bridge model.")
@@ -104,7 +104,7 @@ object HeatSyncConfig {
             .comment("How strongly local Cold Sweat ambient pulls pipe heat toward its baseline each update.")
             .defineInRange("ambient_blend_rate", 0.08, 0.0, 1.0)
         pipeLossPerTickValue = builder
-            .comment("Passive loss toward Better Industrial Heat neutral per update.")
+            .comment("Passive heat loss toward neutral per update.")
             .defineInRange("pipe_loss_per_tick", 0.5, 0.0, Double.MAX_VALUE)
         networkEqualizationStrengthValue = builder
             .comment("Legacy compatibility setting for PipeThermalMath helpers; runtime neighbor transfer uses extract-before-credit settlement and does not use this value.")
@@ -128,13 +128,13 @@ object HeatSyncConfig {
 
         builder.push("cold_sources")
         iceSourceHeatValue = builder
-            .comment("Target Better Industrial Heat heat for adjacent ice.")
+            .comment("Target heat for adjacent ice.")
             .defineInRange("ice_source_heat", 80.0, 0.0, Double.MAX_VALUE)
         packedIceSourceHeatValue = builder
-            .comment("Target Better Industrial Heat heat for adjacent packed ice.")
+            .comment("Target heat for adjacent packed ice.")
             .defineInRange("packed_ice_source_heat", 50.0, 0.0, Double.MAX_VALUE)
         blueIceSourceHeatValue = builder
-            .comment("Target Better Industrial Heat heat for adjacent blue ice.")
+            .comment("Target heat for adjacent blue ice.")
             .defineInRange("blue_ice_source_heat", 20.0, 0.0, Double.MAX_VALUE)
         taggedColdSourceDefaultHeatValue = builder
             .comment("Target heat for any other block in better_industrial_heat:pipe_cold_sources.")
