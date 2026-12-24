@@ -48,7 +48,7 @@ group = property("mod_group") as String
 version = modVersion
 
 base {
-    archivesName.set("better-industrial-heat")
+    archivesName.set("create-heat-pipes-and-coolant-loops")
 }
 
 fun deobf(notation: String): Any =
@@ -269,8 +269,8 @@ dependencies {
     compileOnly(deobf("curse.maven:hexerei-548599:$hexereiCurseFileId"))
     // Existing optional Water/Spice source APIs, not JAR packaging or runtime ownership.
     for ((propertyName, apiClass) in mapOf(
-        "typedWaterCompileClasses" to "com/bettercontent/betterdrinkingwater/api/NativeDrinkProducedEvent.class",
-        "typedSpiceCompileClasses" to "com/bettercontent/betterspicyfarmers/api/event/NativePlacedServingEvent.class"
+        "typedWaterCompileClasses" to "com/goodcontent/watercollection/api/NativeDrinkProducedEvent.class",
+        "typedSpiceCompileClasses" to "com/goodcontent/spicesandseasoning/api/event/NativePlacedServingEvent.class"
     )) {
         val path = providers.gradleProperty(propertyName).orNull
             ?: throw GradleException("Bind -P$propertyName=/absolute/classes/path for native age source")
@@ -317,8 +317,8 @@ tasks.withType<KotlinCompile>().configureEach {
 }
 
 mixin {
-    add(sourceSets.main.get(), "better_industrial_heat.refmap.json")
-    config("better_industrial_heat.mixins.json")
+    add(sourceSets.main.get(), "heat_pipes.refmap.json")
+    config("heat_pipes.mixins.json")
 }
 
 tasks.named("processResources") {
@@ -382,13 +382,13 @@ jacoco {
 }
 
 val coverageClassPatterns = listOf(
-    "com/bettercontent/betterindustrialheat/HeatMappingMath.class",
-    "com/bettercontent/betterindustrialheat/PipeThermalStepMath.class",
-    "com/bettercontent/betterindustrialheat/compat/latent/RadiogenicHeatDistribution.class",
-    "com/bettercontent/betterindustrialheat/compat/powergrid/PowerGridHeatMappingMath.class",
-    "com/bettercontent/betterindustrialheat/content/coolant/CoolantExchangeLogic.class",
-    "com/bettercontent/betterindustrialheat/content/energy/EnergyLadderMath.class",
-    "com/bettercontent/betterindustrialheat/content/heat/BoilerHeaterLogic.class"
+    "com/goodcontent/heatpipes/HeatMappingMath.class",
+    "com/goodcontent/heatpipes/PipeThermalStepMath.class",
+    "com/goodcontent/heatpipes/compat/latent/RadiogenicHeatDistribution.class",
+    "com/goodcontent/heatpipes/compat/powergrid/PowerGridHeatMappingMath.class",
+    "com/goodcontent/heatpipes/content/coolant/CoolantExchangeLogic.class",
+    "com/goodcontent/heatpipes/content/energy/EnergyLadderMath.class",
+    "com/goodcontent/heatpipes/content/heat/BoilerHeaterLogic.class"
 )
 
 tasks.jacocoTestReport {
@@ -412,13 +412,13 @@ tasks.jacocoTestCoverageVerification {
         rule {
             element = "CLASS"
             includes = listOf(
-                "com.bettercontent.betterindustrialheat.HeatMappingMath",
-                "com.bettercontent.betterindustrialheat.PipeThermalStepMath",
-                "com.bettercontent.betterindustrialheat.compat.latent.RadiogenicHeatDistribution",
-                "com.bettercontent.betterindustrialheat.compat.powergrid.PowerGridHeatMappingMath",
-                "com.bettercontent.betterindustrialheat.content.coolant.CoolantExchangeLogic",
-                "com.bettercontent.betterindustrialheat.content.energy.EnergyLadderMath",
-                "com.bettercontent.betterindustrialheat.content.heat.BoilerHeaterLogic"
+                "com.goodcontent.heatpipes.HeatMappingMath",
+                "com.goodcontent.heatpipes.PipeThermalStepMath",
+                "com.goodcontent.heatpipes.compat.latent.RadiogenicHeatDistribution",
+                "com.goodcontent.heatpipes.compat.powergrid.PowerGridHeatMappingMath",
+                "com.goodcontent.heatpipes.content.coolant.CoolantExchangeLogic",
+                "com.goodcontent.heatpipes.content.energy.EnergyLadderMath",
+                "com.goodcontent.heatpipes.content.heat.BoilerHeaterLogic"
             )
             limit {
                 counter = "LINE"

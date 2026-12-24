@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "heat_pipes:heat_pipe",
+    "heat_pipes:coolant_exchanger",
+    "heat_pipes:thermal_firebox",
+    "heat_pipes:boiler_heater",
+    "heat_pipes:creative_heat_source",
+    "heat_pipes:creative_cold_source",
+    {
+      "id": "heat_pipes:impossible_matter_transducer",
+      "required": false
+    }
+  ]
+}

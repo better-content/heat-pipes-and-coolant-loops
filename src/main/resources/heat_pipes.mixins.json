@@ -1,0 +1,38 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.goodcontent.heatpipes.mixin",
+  "refmap": "heat_pipes.refmap.json",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [
+    "create.BlastingTypeMixin",
+    "create.BoilerHeatersMixin",
+    "hexerei.DryingRackRecipeMixin",
+    "forge.ItemHandlerHelperMixin",
+    "forge.ItemStackHandlerMixin",
+    "forge.InvWrapperMixin",
+    "minecraft.AbstractCookingRecipeMixin",
+    "minecraft.AbstractContainerMenuMixin",
+    "minecraft.AbstractFurnaceBlockEntityMixin",
+    "minecraft.BlockEntityMixin",
+    "minecraft.HopperBlockEntityMixin",
+    "minecraft.InventoryMixin",
+    "minecraft.ItemEntityMixin",
+    "minecraft.RandomizableContainerBlockEntityAccessor",
+    "minecraft.SlotMixin",
+    "food.CookingPotOutputMixin",
+    "food.SauceMachineOutputMixin",
+    "food.FarmersDelightCookingPotRecipeMixin",
+    "food.UbesDelightBakingMatRecipeMixin"
+  ],
+  "client": [
+    "create.client.FanScenesMixin",
+    "create.client.CrafterScenesMixin",
+    "create.client.ProcessingScenesMixin",
+    "create.client.SteamScenesMixin",
+    "create.client.HosePulleyScenesMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

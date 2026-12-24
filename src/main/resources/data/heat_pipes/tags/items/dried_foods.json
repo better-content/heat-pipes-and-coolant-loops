@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "heat_pipes:dried_beef",
+    "heat_pipes:dried_porkchop",
+    "heat_pipes:dried_chicken",
+    "heat_pipes:dried_mutton",
+    "heat_pipes:dried_rabbit",
+    "heat_pipes:dried_cod",
+    "heat_pipes:dried_salmon"
+  ]
+}

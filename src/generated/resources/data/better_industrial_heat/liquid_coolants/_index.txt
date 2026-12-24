@@ -1,1 +1,0 @@
-data/better_industrial_heat/liquid_coolants/water_to_hot_water.json

@@ -8,4 +8,4 @@ pluginManagement {
     }
 }
 
-rootProject.name = "better-industrial-heat"
+rootProject.name = "create-heat-pipes-and-coolant-loops"

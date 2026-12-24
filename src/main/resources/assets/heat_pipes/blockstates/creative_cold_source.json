@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "heat_pipes:block/creative_cold_source"
+    }
+  }
+}
