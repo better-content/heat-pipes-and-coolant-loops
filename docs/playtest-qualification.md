@@ -1,4 +1,4 @@
-# Heat Pipes & Coolant Loops — playtest qualification inventory (source only)
+# Create: Heat Pipes & Coolant Loops — playtest qualification inventory (source only)
 
 **Status:** Source-only inventory, updated after local repository verification on 2026-11-18. This checkout is not proof that its classes are in any staged Good Content ZIP/JAR. No connected client or full-pack run was performed here. The friends' shared world has not begun; no release is selected. The pack's `docs/testing.md` explicitly defers full-suite and 8/16/32 real-player qualification: neither is a prerequisite to starting the friends' world, and neither is claimed to have passed.
 
